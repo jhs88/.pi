@@ -4,10 +4,10 @@ Personal Pi configuration with shared skills, bounded agent roles, native MCP, a
 
 ## Setup
 
-Use Pi 1.1.0 or newer. Native llama.cpp decision models also require a llama.cpp 0.6.0 or newer router. The subagent compatibility adapter uses the pinned `@tintinweb/pi-subagents@0.22.0` package.
+Use Pi 1.1.0 or newer. Native llama.cpp decision models also require a llama.cpp 0.6.0 or newer router. The subagent compatibility adapter couples exact `@tintinweb/pi-subagents@0.26.3` with Pi Tooling commit `7bd3ad6c996e6b387b339b932267d2b8c7c14753`. Keep these reviewed pins together.
 
 ```bash
-pi install git:github.com/jhs88/pi-tooling
+pi install git:github.com/jhs88/pi-tooling@7bd3ad6c996e6b387b339b932267d2b8c7c14753
 npx skills add jhs88/skills -g -a pi
 ```
 
@@ -15,13 +15,17 @@ Review shared library revisions and changes before accepting updates. Pi discove
 
 Update managed extensions with `pi update --extensions`. Repository-local extensions in `agent/extensions/` update through this repository.
 
-Subagents 0.22.0 includes native MCP child support upstream. No compatibility source patch is needed. Reload or restart Pi after updating packages. Keep the matching Pi Tooling adapter update installed alongside the new subagents pin.
+The full commit after `@` is Pi's portable immutable Git source syntax, not an npm release. No package publication or compatibility source patch is needed. Reload or restart Pi only after an approved update; editing this repository does not update a running session.
 
 ### Subagent tools
 
-Pi Tooling enables the compatibility adapter by default on supported hosts. No opt-in environment variable is needed for Pi or T3. Set `PI_TOOLING_SUBAGENTS_COMPAT=0` only to disable it. The adapter supports the exact 0.22.0 dependency pin; unreviewed versions retain their original tools instead of aliases.
+Pi Tooling enables the compatibility adapter by default on supported hosts. No opt-in environment variable is needed for Pi or T3. Set `PI_TOOLING_SUBAGENTS_COMPAT=0` only to disable it. The adapter supports only the exact 0.26.3 dependency pin; unreviewed versions retain their original tools instead of aliases.
 
-Delegation uses `subagent`, `subagent_result`, and `subagent_steer`. `subagent_workflow` uses the upstream workflow engine. Pi Tooling no longer supplies a separate `workflow` tool. Inspect runs in `/agents` → Workflows. T3 tool visibility was confirmed on the earlier baseline; the 0.22.0 upgrade has SDK/RPC verification, not a new UI check. See [adapter setup and limitations](https://github.com/jhs88/pi-tooling/blob/main/subagents/README.md).
+Standalone Pi delegation uses `subagent`, `subagent_result`, and `subagent_steer`. `subagent_workflow` uses the upstream workflow engine. Pi Tooling no longer supplies a separate `workflow` tool. Inspect runs in `/agents` → Workflows. With a verified callable T3 bridge, native `mcp__t3-code__delegate_task` takes precedence and opens an existing T3 child conversation. Pi agent definitions and tool restrictions are not translated into native T3 tasks. See [adapter setup and limitations](https://github.com/jhs88/pi-tooling/blob/7bd3ad6c996e6b387b339b932267d2b8c7c14753/subagents/README.md).
+
+The curated agent roster and `subagents.json` policy are unchanged. `disableDefaultAgents: true` hides built-ins but does not reject unknown types. At these pins, both an explicit `general-purpose` request and an unknown type use the hidden-default fallback without nested delegation tools. Isolated real-RPC tests verified refusal of `Agent`, `subagent`, both workflow names, and native T3 delegation from those children, with no nested starts or side effects. A separate defaults-enabled control did start a nested child. Do not enable built-ins or add `allowed_subagents` without reviewing recursion; upstream `maxSubagentDepth: 1` is available if that policy changes. Package agents remain disabled and package workflows remain enabled.
+
+Consumer acceptance used real Pi 1.8.0 and cached, unmodified T3 0.1.13 with its bundled web client, disposable state and browser, and a deterministic test provider without inference or production MCP. One native foreground child showed running progress, opened while running and after completion, returned `CONSUMER_CHILD_TERMINAL_0263`, and retained its result after reload. This verifies that isolated release/client combination, not a personal desktop or production deployment. Independent review and approval are still required before rollout.
 
 ### MCP and Firecrawl
 
