@@ -13,9 +13,9 @@
   "packages": [
     "npm:pi-acp",
     "git:github.com/joelhooks/pi-skill-interpolation",
-    "npm:@tintinweb/pi-subagents@0.22.0",
+    "npm:@tintinweb/pi-subagents@0.26.3",
     "npm:@router-for-me/pi-cliproxyapi-provider",
-    "git:github.com/jhs88/pi-tooling"
+    "git:github.com/jhs88/pi-tooling@7bd3ad6c996e6b387b339b932267d2b8c7c14753"
   ],
   "extensions": [
     "+builtin:mcp"
